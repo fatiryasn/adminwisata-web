@@ -27,7 +27,7 @@
                         @endif
                     </div>
                     <div class="p-5 sm:p-6">
-                        <h1 class="text-2xl md:text-3xl font-bold text-gray-900 font-jakarta mb-2">{{ $destination->name }}</h1>
+                        <h1 class="text-2xl md:text-3xl font-bold text-gray-900 font-jakarta mb-1">{{ $destination->name }}</h1>
                         @if ($destination->address)
                         <div class="flex items-start gap-2 text-gray-600 mb-3">
                             <x-heroicon-o-map-pin class="w-5 h-5 mt-0.5 flex-shrink-0 text-secondary" />
@@ -45,6 +45,7 @@
                     @submit.prevent="handleSubmit">
                     @csrf
                     <input type="hidden" name="cottage_id" x-model="selectedCottageId">
+                    <input type="hidden" name="customer_destination_detail" x-model="compiledDetail">
 
                     <!-- indicator -->
                     <div class="flex items-center justify-center gap-0 mb-8">
@@ -56,7 +57,6 @@
                                         x-text="index + 1"></span>
                                     <span class="text-xs text-gray-600 mt-1 whitespace-nowrap hidden md:block lg:hidden xl:block" x-text="step.label"></span>
                                 </div>
-                                <!-- connecting line between steps -->
                                 <template x-if="index < steps.length - 1">
                                     <div class="h-0.5 w-8 sm:w-10 bg-gray-200 mx-1 sm:mx-2"></div>
                                 </template>
@@ -79,7 +79,7 @@
                                 @error('customer_phone') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Sumber Referensi</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Sumber Referensi</label>
                                 @if (isset($affiliate) && $affiliate)
                                 <div class="bg-green-50 border border-green-200 rounded-xl p-4 mb-4 flex items-start gap-3">
                                     <x-heroicon-o-link class="w-5 h-5 text-green-600 mt-0.5" />
@@ -127,14 +127,14 @@
                         </div>
                     </div>
 
-                    <!-- step 3 cottage / destination detail -->
+                    <!-- step 3 detail pesanan -->
                     <div x-show="currentStep === 2" x-cloak>
                         <h3 class="text-lg font-semibold text-gray-800 mb-4 font-jakarta"
-                            x-text="hasCottages ? 'Pilih Pondok' : 'Detail Perjalanan'"></h3>
+                            x-text="hasCottages ? 'Pilih Pondok' : 'Detail Pesanan'"></h3>
 
-                        <!-- cottage -->
+                        <!-- cottages -->
                         <template x-if="hasCottages">
-                            <div>
+                            <div class="mb-6">
                                 <p class="text-sm text-gray-600 mb-4" x-text="dateRangeText"></p>
                                 <div class="space-y-3">
                                     <template x-for="cottage in cottages" :key="cottage.id">
@@ -155,24 +155,70 @@
                             </div>
                         </template>
 
-                        <!-- destination detail -->
-                        <template x-if="!hasCottages">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Detail Perjalanan <span class="text-red-500">*</span>
-                                </label>
-                                <textarea name="customer_destination_detail"
-                                    x-model="form.customer_destination_detail"
-                                    maxlength="4000"
-                                    rows="6"
-                                    class="w-full border border-gray-200 rounded-lg shadow px-5 py-3 focus:outline-none focus:ring-2 focus:ring-secondary/50"
-                                    placeholder="Tulis detail perjalanan Anda di sini..."></textarea>
-                                <p class="text-xs text-gray-600 mt-1 text-right">
-                                    <span x-text="form.customer_destination_detail.length"></span>/4000 karakter
-                                </p>
-                                @error('customer_destination_detail') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        <!-- destination detail fields -->
+                        <div x-show="!hasCottages" class="space-y-8">
+                            <div class="grid grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs sm:text-sm text-gray-700 mb-1">Dewasa <span class="text-red-500">*</span></label>
+                                    <input type="number" name="guestCount" x-model="guestCount" min="1"
+                                        class="text-sm md:text-base w-full border border-gray-200 rounded-lg shadow px-3 py-2 focus:outline-none focus:ring-2 focus:ring-secondary/50">
+                                </div>
+                                <div>
+                                    <label class="block text-xs sm:text-sm text-gray-700 mb-1">Anak‑anak <span class="text-red-500">*</span></label>
+                                    <input type="number" name="childCount" x-model="childCount" min="0"
+                                        class="text-sm md:text-base w-full border border-gray-200 rounded-lg shadow px-3 py-2 focus:outline-none focus:ring-2 focus:ring-secondary/50">
+                                </div>
+                                <div>
+                                    <label class="block text-xs sm:text-sm text-gray-700 mb-1">Difabel <span class="text-red-500">*</span></label>
+                                    <input type="number" name="disabledCount" x-model="disabledCount" min="0"
+                                        class="text-sm md:text-base w-full border border-gray-200 rounded-lg shadow px-3 py-2 focus:outline-none focus:ring-2 focus:ring-secondary/50">
+                                </div>
                             </div>
-                        </template>
+
+                            <div>
+                                <label class="block text-sm text-gray-700 mb-1">Apakah ini komunitas/event di Gardenia? <span class="text-red-500">*</span></label>
+                                <div class="flex items-center gap-4">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="isCommunityOrEvent" x-model="isCommunityOrEvent" :value="true"
+                                            class="text-secondary focus:ring-secondary">
+                                        <span class="text-sm">Ya</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="isCommunityOrEvent" x-model="isCommunityOrEvent" :value="false"
+                                            class="text-secondary focus:ring-secondary">
+                                        <span class="text-sm">Tidak</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm text-gray-700 mb-1">Kendaraan yang digunakan <span class="text-red-500">*</span></label>
+                                <input type="text" name="vehicleInfo" x-model="vehicleInfo"
+                                    placeholder="Contoh: 2 mobil pribadi, 1 bus pariwisata"
+                                    class="text-sm md:text-base w-full border border-gray-200 rounded-lg shadow px-3 py-2 focus:outline-none focus:ring-2 focus:ring-secondary/50">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm text-gray-700 mb-1">Fasilitas yang diminta <span class="text-red-500">*</span></label>
+                                <textarea name="facilityRequest" x-model="facilityRequest" rows="3"
+                                    placeholder="Contoh: 2 tenda di area dekat danau, sound system"
+                                    class="text-sm md:text-base w-full border border-gray-200 rounded-lg shadow px-3 py-2 focus:outline-none focus:ring-2 focus:ring-secondary/50"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm text-gray-700 mb-1">Menu makanan <span class="text-red-500">*</span></label>
+                                <textarea name="menuRequest" x-model="menuRequest" rows="3"
+                                    placeholder="Contoh: Nasi kotak 50 pax, sate ayam 100 tusuk"
+                                    class="text-sm md:text-base w-full border border-gray-200 rounded-lg shadow px-3 py-2 focus:outline-none focus:ring-2 focus:ring-secondary/50"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm text-gray-700 mb-1">Catatan tambahan</label>
+                                <textarea name="additionalNotes" x-model="additionalNotes" rows="3" maxlength="1000"
+                                    placeholder="Informasi lain yang perlu kami ketahui"
+                                    class="text-sm md:text-base w-full border border-gray-200 rounded-lg shadow px-3 py-2 focus:outline-none focus:ring-2 focus:ring-secondary/50"></textarea>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- step 4 confirmation -->
@@ -209,7 +255,7 @@
                                 </div>
                             </div>
 
-                            <!-- cottage -->
+                            <!-- cottage if any -->
                             <div x-show="hasCottages" class="flex items-start gap-3">
                                 <div class="flex-shrink-0 w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
                                     <x-heroicon-o-home-modern class="w-5 h-5 text-green-600" />
@@ -221,19 +267,15 @@
                                 </div>
                             </div>
 
-                            <!-- destination detail (with expand/collapse) -->
-                            <div x-show="!hasCottages && form.customer_destination_detail" class="flex items-start gap-3">
+                            <!-- detail pesanan -->
+                            <div class="flex items-start gap-3">
                                 <div class="flex-shrink-0 w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center">
                                     <x-heroicon-o-document-text class="w-5 h-5 text-yellow-600" />
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-xs text-gray-600 font-semibold uppercase tracking-wide mb-1">Detail Perjalanan</p>
-                                    <!-- truncated / full detail -->
-                                    <p class="text-sm text-gray-900 whitespace-pre-line cursor-pointer"
-                                        x-text="truncatedDetail"
-                                        @click="showFullDetail = !showFullDetail"></p>
-                                    <!-- hint when truncated -->
-                                    <p x-show="form.customer_destination_detail.length > 500 && !showFullDetail"
+                                    <p class="text-xs text-gray-600 font-semibold uppercase tracking-wide mb-1">Detail Pesanan</p>
+                                    <div class="text-sm text-gray-900 whitespace-pre-line leading-relaxed" x-text="compiledDetail"></div>
+                                    <p x-show="compiledDetail.length > 500 && !showFullDetail"
                                         class="text-secondary font-semibold text-xs cursor-pointer hover:underline mt-1"
                                         @click="showFullDetail = true">
                                         (lihat lebih lengkap)
@@ -250,17 +292,17 @@
                     <!-- nav buttons -->
                     <div class="flex justify-between mt-8">
                         <button type="button" @click="prevStep" :disabled="currentStep === 0"
-                            class="inline-flex items-center bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium px-5 py-2 rounded-lg transition disabled:opacity-50">
+                            class="text-sm md:text-base inline-flex items-center bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium px-5 py-2 rounded-lg transition disabled:opacity-50">
                             <x-heroicon-o-chevron-left class="w-5 h-5 mr-1" />
                             Kembali
                         </button>
                         <button type="button" @click="nextStep" x-show="currentStep < 3"
-                            class="inline-flex items-center bg-secondary hover:bg-secondary/80 text-white font-medium px-5 py-2 rounded-lg transition">
+                            class="text-sm md:text-base inline-flex items-center bg-secondary hover:bg-secondary/80 text-white font-medium px-5 py-2 rounded-lg transition">
                             Lanjut
                             <x-heroicon-o-chevron-right class="w-5 h-5 ml-1" />
                         </button>
                         <button type="submit" x-show="currentStep === 3" :disabled="submitting"
-                            class="inline-flex items-center bg-secondary hover:bg-secondary/80 text-white font-semibold px-8 py-3 rounded-lg transition disabled:opacity-50">
+                            class="text-sm md:text-base inline-flex items-center bg-secondary hover:bg-secondary/80 text-white font-semibold px-8 py-3 rounded-lg transition disabled:opacity-50">
                             <span x-show="!submitting">Pesan Tiket</span>
                             <span x-show="submitting" class="inline-flex items-center">
                                 <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -294,15 +336,28 @@
             selectedCottageId: null,
             submitting: false,
             cottages: [],
-            showFullDetail: false, // toggle for expand detail
+            showFullDetail: false,
 
-            get truncatedDetail() {
-                const detail = this.form.customer_destination_detail;
-                if (!detail) return '';
-                if (this.showFullDetail || detail.length <= 500) {
-                    return detail;
-                }
-                return detail.substring(0, 500) + ' ...';
+            //destination detail structured fields
+            guestCount: 1,
+            childCount: 0,
+            disabledCount: 0,
+            isCommunityOrEvent: null,
+            vehicleInfo: '',
+            facilityRequest: '',
+            menuRequest: '',
+            additionalNotes: '',
+
+            //final detail string
+            get compiledDetail() {
+                let detail = [];
+                detail.push(`Jumlah tamu: Dewasa ${this.guestCount}, Anak ${this.childCount}, Difabel ${this.disabledCount}`);
+                detail.push(`Komunitas/Event: ${this.isCommunityOrEvent ? 'Ya' : 'Tidak'}`);
+                if (this.vehicleInfo.trim()) detail.push(`Kendaraan: ${this.vehicleInfo}`);
+                if (this.facilityRequest.trim()) detail.push(`Fasilitas: ${this.facilityRequest}`);
+                if (this.menuRequest.trim()) detail.push(`Menu: ${this.menuRequest}`);
+                if (this.additionalNotes.trim()) detail.push(`Catatan: ${this.additionalNotes}`);
+                return detail.join('\n');
             },
 
             init() {
@@ -310,14 +365,25 @@
                     ...c
                 }));
                 this.hasCottages = this.cottages.length > 0;
-                this.showFullDetail = false; // reset on init
+                this.showFullDetail = false;
 
                 this.form.customer_name = '{{ old("customer_name") ?? "" }}';
                 this.form.customer_phone = '{{ old("customer_phone") ?? "" }}';
                 this.form.customer_email = '{{ old("customer_email") ?? "" }}';
                 this.form.visit_date = '{{ old("visit_date") ?? "" }}';
                 this.form.departure_date = '{{ old("departure_date") ?? "" }}';
-                this.form.customer_destination_detail = '{{ old("customer_destination_detail") ?? "" }}';
+
+                this.guestCount = parseInt('{{ old("guestCount", 1) }}');
+                this.childCount = '{{ old("childCount") }}' !== '' ? parseInt('{{ old("childCount") }}') : 0;
+                this.disabledCount = '{{ old("disabledCount") }}' !== '' ? parseInt('{{ old("disabledCount") }}') : 0;
+
+                const oldCommunity = '{{ old("isCommunityOrEvent") }}';
+                this.isCommunityOrEvent = oldCommunity === '1' ? true : (oldCommunity === '0' ? false : null);
+
+                this.vehicleInfo = '{{ old("vehicleInfo") }}';
+                this.facilityRequest = '{{ old("facilityRequest") }}';
+                this.menuRequest = '{{ old("menuRequest") }}';
+                this.additionalNotes = '{{ old("additionalNotes") }}';
 
                 this.steps = [{
                         label: 'Data Diri'
@@ -326,7 +392,7 @@
                         label: 'Tanggal'
                     },
                     {
-                        label: this.hasCottages ? 'Pondok' : 'Detail Perjalanan'
+                        label: this.hasCottages ? 'Pondok & Tamu' : 'Detail Pesanan'
                     },
                     {
                         label: 'Konfirmasi'
@@ -336,19 +402,23 @@
                 const oldCottage = '{{ old("cottage_id") ?? "" }}';
                 if (oldCottage && this.hasCottages) this.selectedCottageId = oldCottage;
             },
+
             getStepClass(index) {
                 if (index === this.currentStep) return 'border-secondary text-secondary bg-secondary/10';
                 if (index < this.currentStep) return 'border-green-500 text-green-500 bg-green-50';
                 return 'border-gray-300 text-gray-400';
             },
+
             nextStep() {
                 if (this.currentStep < 3 && this.validateStep(this.currentStep)) {
                     this.currentStep++;
                 }
             },
+
             prevStep() {
                 if (this.currentStep > 0) this.currentStep--;
             },
+
             validateStep(step) {
                 if (step === 0) {
                     if (!this.form.customer_name || !this.form.customer_phone) {
@@ -388,30 +458,70 @@
                     }
                     return true;
                 }
-                // step 2
                 if (step === 2) {
-                    if (this.hasCottages) {
-                        if (!this.selectedCottageId) {
+                    // cottage mandatory if available
+                    if (this.hasCottages && !this.selectedCottageId) {
+                        Swal.fire({
+                            text: 'Pilih satu pondok.',
+                            icon: 'warning',
+                            confirmButtonColor: '#f97316'
+                        });
+                        return false;
+                    }
+
+                    // If NO cottages, validate all mandatory fields
+                    if (!this.hasCottages) {
+                        if (!this.guestCount || this.guestCount < 1) {
                             Swal.fire({
-                                text: 'Pilih satu pondok.',
+                                text: 'Jumlah tamu dewasa minimal 1.',
                                 icon: 'warning',
                                 confirmButtonColor: '#f97316'
                             });
                             return false;
                         }
-                    } else {
-                        const detail = this.form.customer_destination_detail.trim();
-                        if (!detail) {
+                        if (this.childCount === '' || this.childCount === null) {
                             Swal.fire({
-                                text: 'Mohon isi detail perjalanan Anda.',
+                                text: 'Mohon isi jumlah anak‑anak.',
                                 icon: 'warning',
                                 confirmButtonColor: '#f97316'
                             });
                             return false;
                         }
-                        if (detail.length > 4000) {
+                        if (this.disabledCount === '' || this.disabledCount === null) {
                             Swal.fire({
-                                text: 'Detail perjalanan maksimal 4000 karakter.',
+                                text: 'Mohon isi jumlah difabel.',
+                                icon: 'warning',
+                                confirmButtonColor: '#f97316'
+                            });
+                            return false;
+                        }
+                        if (this.isCommunityOrEvent === null) {
+                            Swal.fire({
+                                text: 'Pilih apakah ini komunitas/event.',
+                                icon: 'warning',
+                                confirmButtonColor: '#f97316'
+                            });
+                            return false;
+                        }
+                        if (!this.vehicleInfo.trim()) {
+                            Swal.fire({
+                                text: 'Mohon isi kendaraan yang digunakan.',
+                                icon: 'warning',
+                                confirmButtonColor: '#f97316'
+                            });
+                            return false;
+                        }
+                        if (!this.facilityRequest.trim()) {
+                            Swal.fire({
+                                text: 'Mohon isi fasilitas yang diminta.',
+                                icon: 'warning',
+                                confirmButtonColor: '#f97316'
+                            });
+                            return false;
+                        }
+                        if (!this.menuRequest.trim()) {
+                            Swal.fire({
+                                text: 'Mohon isi menu makanan.',
                                 icon: 'warning',
                                 confirmButtonColor: '#f97316'
                             });
@@ -422,24 +532,29 @@
                 }
                 return true;
             },
+
             today() {
                 return new Date().toISOString().split('T')[0];
             },
+
             selectCottage(cottage) {
                 this.selectedCottageId = cottage.id;
             },
+
             getCottageCardClass(cottage) {
-                if (this.selectedCottageId == cottage.id) return 'bg-blue-50 border-blue-300';
-                return 'bg-white border-gray-200 hover:border-secondary';
+                return this.selectedCottageId == cottage.id ? 'bg-blue-50 border-blue-300' : 'bg-white border-gray-200 hover:border-secondary';
             },
+
             get selectedCottageName() {
                 const c = this.cottages.find(c => c.id == this.selectedCottageId);
                 return c ? c.name : '—';
             },
+
             get selectedCottagePrice() {
                 const c = this.cottages.find(c => c.id == this.selectedCottageId);
                 return c ? c.price : 0;
             },
+
             handleSubmit() {
                 if (!this.validateStep(this.currentStep)) return;
                 Swal.fire({
@@ -458,6 +573,7 @@
                     }
                 });
             },
+
             get totalDays() {
                 if (!this.form.visit_date || !this.form.departure_date) return 0;
                 const visit = new Date(this.form.visit_date);
@@ -466,6 +582,7 @@
                 const nights = Math.ceil(diff / (1000 * 60 * 60 * 24));
                 return nights + 1;
             },
+
             get dateRangeText() {
                 if (!this.form.visit_date || !this.form.departure_date) return 'Pondok yang tersedia';
                 const options = {
@@ -477,12 +594,9 @@
                 const depart = new Date(this.form.departure_date);
                 const visitStr = visit.toLocaleDateString('id-ID', options);
                 const departStr = depart.toLocaleDateString('id-ID', options);
-                if (visitStr === departStr) {
-                    return `Pondok yang tersedia di tanggal ${visitStr}`;
-                } else {
-                    return `Pondok yang tersedia di tanggal ${visitStr} sampai ${departStr}`;
-                }
+                return visitStr === departStr ? `Pondok yang tersedia di tanggal ${visitStr}` : `Pondok yang tersedia di tanggal ${visitStr} sampai ${departStr}`;
             },
+
             formatDate(dateStr) {
                 if (!dateStr) return '—';
                 const options = {
@@ -492,6 +606,7 @@
                 };
                 return new Date(dateStr + 'T00:00:00').toLocaleDateString('id-ID', options);
             },
+
             formatPrice(price) {
                 const numericPrice = parseFloat(price);
                 if (isNaN(numericPrice) || numericPrice <= 0) return 'Harga fleksibel';

@@ -61,27 +61,62 @@ class TicketController extends Controller
 
         $hasCottages = $destination->cottages->isNotEmpty();
 
-        //validation
+        //validate fields
         $rules = [
             'customer_name'    => ['required', 'string', 'max:100'],
             'customer_email'   => ['nullable', 'email', 'max:150'],
             'customer_phone'   => ['required', 'string', 'max:20'],
-            'customer_destination_detail' => ['nullable', 'string', 'max:4000'],
             'visit_date'       => ['required', 'date', 'after_or_equal:today'],
             'departure_date'   => ['required', 'date', 'after_or_equal:visit_date'],
             'referral_sources' => ['nullable', 'array'],
             'affiliate_code'   => ['nullable', 'string'],
+
+            'guestCount'         => ['nullable', 'integer', 'min:1'],
+            'childCount'         => ['nullable', 'integer', 'min:0'],
+            'disabledCount'      => ['nullable', 'integer', 'min:0'],
+            'isCommunityOrEvent' => ['nullable', 'in:true,false,1,0'],
+            'vehicleInfo'        => ['nullable', 'string', 'max:500'],
+            'facilityRequest'    => ['nullable', 'string', 'max:2000'],
+            'menuRequest'        => ['nullable', 'string', 'max:2000'],
+            'additionalNotes'    => ['nullable', 'string', 'max:1000'],
         ];
 
         if ($hasCottages) {
             $rules['cottage_id'] = ['required', 'exists:cottages,id'];
         } else {
             $rules['cottage_id'] = ['nullable'];
-            $rules['customer_destination_detail'] = ['required', 'string', 'max:4000'];
+            $rules['guestCount']         = ['required', 'integer', 'min:1'];
+            $rules['childCount']         = ['required', 'integer', 'min:0'];
+            $rules['disabledCount']      = ['required', 'integer', 'min:0'];
+            $rules['isCommunityOrEvent'] = ['required', 'in:true,false,1,0'];
+            $rules['vehicleInfo']        = ['required', 'string', 'max:500'];
+            $rules['facilityRequest']    = ['required', 'string', 'max:2000'];
+            $rules['menuRequest']        = ['required', 'string', 'max:2000'];
+            $rules['customer_destination_detail'] = ['nullable', 'string', 'max:4000'];
         }
+
         $validated = $request->validate($rules);
 
-        //cottage logic
+        //build customer detail string
+        $guestCount = $validated['guestCount'] ?? 0;
+        $childCount = $validated['childCount'] ?? 0;
+        $disabledCount = $validated['disabledCount'] ?? 0;
+        $isCommunity = $request->boolean('isCommunityOrEvent') ? 'Ya' : 'Tidak';
+        $vehicle = $validated['vehicleInfo'] ?? '';
+        $facility = $validated['facilityRequest'] ?? '';
+        $menu = $validated['menuRequest'] ?? '';
+        $notes = $validated['additionalNotes'] ?? '';
+
+        $detail = "Jumlah tamu: Dewasa $guestCount, Anak $childCount, Difabel $disabledCount\n";
+        $detail .= "Komunitas/Event: $isCommunity\n";
+        if (!empty($vehicle)) $detail .= "Kendaraan: $vehicle\n";
+        if (!empty($facility)) $detail .= "Fasilitas: $facility\n";
+        if (!empty($menu)) $detail .= "Menu: $menu\n";
+        if (!empty($notes)) $detail .= "Catatan: $notes\n";
+
+        $validated['customer_destination_detail'] = $detail;
+
+        //cottage
         $cottage = null;
         if ($hasCottages && $request->filled('cottage_id')) {
             $cottage = Cottage::findOrFail($validated['cottage_id']);
@@ -90,7 +125,7 @@ class TicketController extends Controller
             }
         }
 
-        //affiliate logic
+        //affiliate
         $referralSources = $request->has('referral_sources') ? implode(',', $request->referral_sources) : null;
         $affiliateId = null;
         if ($request->filled('affiliate_code')) {
@@ -103,7 +138,6 @@ class TicketController extends Controller
 
         $code = $this->generateUniqueTicketCode();
 
-        //create
         $ticket = Ticket::create([
             'code'            => $code,
             'destination_id'  => $destination->id,
@@ -112,19 +146,19 @@ class TicketController extends Controller
             'customer_name'   => $validated['customer_name'],
             'customer_email'  => $validated['customer_email'] ?? null,
             'customer_phone'  => $validated['customer_phone'],
-            'customer_destination_detail' => $validated['customer_destination_detail'] ?? null,
+            'customer_destination_detail' => $validated['customer_destination_detail'],
             'visit_date'      => $validated['visit_date'],
             'departure_date'  => $validated['departure_date'],
             'referral_source' => $referralSources,
             'ticket_price'    => $cottage ? $cottage->price : 0,
             'payment_status'  => 'pending',
-            'ticket_status'   => 'active',
+            'ticket_status'   => 'booked',
         ]);
 
         session()->flash('ticket_success_id', $ticket->id);
         session()->forget('affiliate_ref');
 
-        return redirect()->route('destinations.tickets.success', $destination->slug);
+        return redirect()->route('destinations.tickets.success');
     }
 
     //render success page

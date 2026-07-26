@@ -81,15 +81,18 @@
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
             <!-- TOP NAVBAR -->
             <header class="h-20 bg-surface shadow border-b border-gray-200 flex items-center justify-between px-4 lg:px-6 z-10">
-                <!-- mobile hamburger -->
-                <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-500 hover:text-gray-700 focus:outline-none">
-                    <x-heroicon-o-bars-3 class="w-6 h-6" />
-                </button>
+                <div class="flex gap-5">
+                    <!-- mobile hamburger -->
+                    <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-500 hover:text-gray-700 focus:outline-none">
+                        <x-heroicon-o-bars-3 class="w-6 h-6" />
+                    </button>
 
-                <!-- page title -->
-                <h1 class="text-lg font-semibold text-gray-800 hidden sm:block">
-                    @yield('page_title', 'Dashboard')
-                </h1>
+                    <!-- page title -->
+                    <h1 class="text-lg font-semibold text-gray-800 hidden sm:block">
+                        @yield('page_title', 'Dashboard')
+                    </h1>
+
+                </div>
 
                 <!-- user link to setting -->
                 <a href="{{ route('admin.settings.index') }}"
@@ -102,7 +105,7 @@
             </header>
 
             <!-- PAGE CONTENT -->
-            <main class="flex-1 overflow-y-auto px-7 py-12">
+            <main class="flex-1 overflow-y-auto px-3 md:px-7 py-12">
                 @yield('content')
             </main>
         </div>

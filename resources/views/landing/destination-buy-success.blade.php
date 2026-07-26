@@ -54,7 +54,7 @@
 
                     @if ($ticket->customer_destination_detail)
                     <div class="mt-3 pt-3 border-t border-gray-200">
-                        <span class="text-gray-600 block mb-1 uppercase text-xs font-jakarta tracking-wide">Detail Perjalanan</span>
+                        <span class="text-gray-600 block mb-1 uppercase text-xs font-jakarta tracking-wide">Detail Pesanan</span>
                         <p id="destination-detail-text" class="text-gray-900 cursor-pointer whitespace-pre-line"
                             data-full-detail="{{ addslashes($ticket->customer_destination_detail) }}">
                             {{ Str::limit($ticket->customer_destination_detail, 300) }}

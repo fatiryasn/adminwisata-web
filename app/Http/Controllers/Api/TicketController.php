@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
+use App\Models\TicketLog;
 use Illuminate\Http\Request;
 
 class TicketController extends Controller
@@ -61,37 +62,39 @@ class TicketController extends Controller
         $ticket = Ticket::find($id);
 
         if (!$ticket) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Tiket tidak ditemukan.',
-            ], 404);
+            return response()->json(['success' => false, 'message' => 'Tiket tidak ditemukan.'], 404);
         }
 
-        if ($ticket->ticket_status === 'checked_in') {
+        if ($ticket->ticket_status === 'active') {
+            return response()->json(['success' => false, 'message' => 'Tiket sudah check‑in sebelumnya.'], 422);
+        }
+
+        if ($ticket->ticket_status !== 'booked' || $ticket->payment_status !== 'paid') {
             return response()->json([
                 'success' => false,
-                'message' => 'Tiket sudah check‑in sebelumnya.',
+                'message' => 'Tiket tidak valid untuk check‑in. Pastikan status BOOKED dan pembayaran PAID.'
             ], 422);
         }
 
-        if ($ticket->ticket_status !== 'active' || $ticket->payment_status !== 'paid') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Tiket tidak valid untuk check‑in. Pastikan pembayaran telah lunas dan tiket masih aktif.',
-            ], 422);
-        }
-
+        $old = $ticket->only(['ticket_status']);
         $ticket->update([
-            'ticket_status' => 'checked_in',
+            'ticket_status' => 'active',
             'checked_in_at' => now(),
+        ]);
+
+        TicketLog::create([
+            'ticket_id' => $ticket->id,
+            'action'    => 'Check-in tiket via mobile staff (booked → active).',
+            'changes'   => json_encode([
+                'old' => $old,
+                'new' => $ticket->only(['ticket_status']),
+            ]),
         ]);
 
         return response()->json([
             'success' => true,
             'message' => 'Check‑in berhasil.',
-            'data'    => [
-                'checked_in_at' => $ticket->checked_in_at->toDateTimeString(),
-            ],
+            'data'    => ['checked_in_at' => $ticket->checked_in_at->toDateTimeString()],
         ]);
     }
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Affiliate;
 use App\Models\AffiliatePoint;
 use App\Models\Ticket;
+use App\Models\TicketLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -67,8 +68,10 @@ class TicketController extends Controller
     //render detail page
     public function show($id)
     {
-        $ticket = Ticket::with(['destination', 'affiliate', 'verifiedBy'])->findOrFail($id);
-        return view('admin.ticket.show', compact('ticket'));
+        $ticket = Ticket::with(['destination', 'affiliate'])->findOrFail($id);
+        $logs = $ticket->logs()->latest()->paginate(15);
+
+        return view('admin.ticket.show', compact('ticket', 'logs'));
     }
 
     //update status
@@ -76,32 +79,42 @@ class TicketController extends Controller
     {
         $ticket = Ticket::findOrFail($id);
 
-        if ($ticket->ticket_status === 'checked_in') {
-            return back()->with('swal_error', 'Tiket sudah check‑in, tidak dapat diubah.');
+        // No further actions allowed for checked_out or expired tickets
+        if (in_array($ticket->ticket_status, ['checked_out', 'expired'])) {
+            return back()->with('swal_error', 'Tiket tidak dapat diubah lagi.');
         }
 
         $action = $request->input('action');
+        $old = $ticket->only(['ticket_status', 'payment_status']);
 
         switch ($action) {
-            //pending to paid
             case 'mark_paid':
-                if ($ticket->payment_status !== 'pending') {
-                    return back()->with('swal_error', 'Status pembayaran tidak valid untuk aksi ini.');
+                if ($ticket->payment_status !== 'pending' || $ticket->ticket_status !== 'booked') {
+                    return back()->with('swal_error', 'Aksi tidak valid. Hanya tiket BOOKED dengan pembayaran PENDING yang dapat ditandai PAID.');
                 }
 
-                DB::transaction(function () use ($ticket) {
+                DB::transaction(function () use ($ticket, $old) {
                     $ticket->update([
                         'payment_status'      => 'paid',
                         'payment_verified_at' => now(),
                         'payment_verified_by' => Auth::id(),
-                        'ticket_status'       => 'active',
+                        'ticket_status'       => 'booked',
                     ]);
 
+                    TicketLog::create([
+                        'ticket_id' => $ticket->id,
+                        'action'    => 'Pembayaran dikonfirmasi (pending → paid).',
+                        'changes'   => [
+                            'old' => $old,
+                            'new' => $ticket->only(['ticket_status', 'payment_status']),
+                        ],
+                    ]);
+
+                    // affiliate point
                     if ($ticket->affiliate_id) {
                         $alreadyAwarded = AffiliatePoint::where('ticket_id', $ticket->id)
                             ->where('affiliate_id', $ticket->affiliate_id)
                             ->exists();
-
                         if (!$alreadyAwarded) {
                             AffiliatePoint::create([
                                 'affiliate_id' => $ticket->affiliate_id,
@@ -109,9 +122,7 @@ class TicketController extends Controller
                                 'points'       => 1,
                                 'description'  => 'Poin dari tiket ' . $ticket->code,
                             ]);
-
-                            Affiliate::where('id', $ticket->affiliate_id)
-                                ->increment('total_points', 1);
+                            Affiliate::where('id', $ticket->affiliate_id)->increment('total_points', 1);
                         }
                     }
                 });
@@ -119,38 +130,60 @@ class TicketController extends Controller
                 $message = 'Pembayaran berhasil dikonfirmasi.';
                 break;
 
-            //pending to failed
             case 'mark_failed':
                 if ($ticket->payment_status !== 'pending') {
-                    return back()->with('swal_error', 'Status pembayaran tidak valid untuk aksi ini.');
+                    return back()->with('swal_error', 'Hanya tiket dengan pembayaran PENDING yang dapat ditandai GAGAL.');
                 }
                 $ticket->update([
                     'payment_status' => 'failed',
-                    'ticket_status'  => 'cancelled', 
+                    'ticket_status'  => 'cancelled',
+                ]);
+                TicketLog::create([
+                    'ticket_id' => $ticket->id,
+                    'action'    => 'Pembayaran gagal (pending → failed). Tiket dibatalkan.',
+                    'changes'   => [
+                        'old' => $old,
+                        'new' => $ticket->only(['ticket_status', 'payment_status']),
+                    ],
                 ]);
                 $message = 'Pembayaran ditandai gagal.';
                 break;
 
-            //paid to refund
             case 'mark_refunded':
-                if ($ticket->payment_status !== 'paid') {
-                    return back()->with('swal_error', 'Hanya tiket dengan status PAID yang dapat di‑refund.');
+                // Refund only if ticket is NOT active or checked_out (i.e., booked, expired, or cancelled)
+                if ($ticket->payment_status !== 'paid' || in_array($ticket->ticket_status, ['active', 'checked_out'])) {
+                    return back()->with('swal_error', 'Tiket tidak dapat di‑refund pada status saat ini.');
                 }
                 $ticket->update([
                     'payment_status' => 'refunded',
                     'ticket_status'  => 'cancelled',
                 ]);
+                TicketLog::create([
+                    'ticket_id' => $ticket->id,
+                    'action'    => 'Pembayaran di-refund (paid → refunded). Tiket dibatalkan.',
+                    'changes'   => [
+                        'old' => $old,
+                        'new' => $ticket->only(['ticket_status', 'payment_status']),
+                    ],
+                ]);
                 $message = 'Tiket berhasil di‑refund dan dibatalkan.';
                 break;
 
-            //failed/refunded to pending
             case 'return_to_pending':
                 if (!in_array($ticket->payment_status, ['failed', 'refunded'])) {
-                    return back()->with('swal_error', 'Status pembayaran tidak valid untuk aksi ini.');
+                    return back()->with('swal_error', 'Hanya tiket dengan status pembayaran FAILED atau REFUNDED yang dapat dikembalikan ke PENDING.');
                 }
                 $ticket->update([
                     'payment_status' => 'pending',
-                    'ticket_status'  => 'active',
+                    'ticket_status'  => 'booked',
+                ]);
+                TicketLog::create([
+                    'ticket_id' => $ticket->id,
+                    'action'    => 'Status dikembalikan ke pending (' . $old['payment_status'] . ' → pending).',
+                    'changes'   => [
+                        'old' => $old,
+                        'new' => $ticket->only(['ticket_status', 'payment_status']),
+                    ],
                 ]);
                 $message = 'Status tiket dikembalikan ke PENDING.';
                 break;
@@ -168,17 +201,57 @@ class TicketController extends Controller
     {
         $ticket = Ticket::findOrFail($id);
 
-        if ($ticket->ticket_status !== 'active' || $ticket->payment_status !== 'paid') {
-            return back()->with('swal_error', 'Hanya tiket aktif dengan status PAID yang dapat check‑in.');
+        if ($ticket->ticket_status !== 'booked' || $ticket->payment_status !== 'paid') {
+            return back()->with('swal_error', 'Hanya tiket dengan status BOOKED & PAID yang dapat check‑in.');
         }
 
+        $old = $ticket->only(['ticket_status']);
+
         $ticket->update([
-            'ticket_status'  => 'checked_in',
+            'ticket_status'  => 'active',
             'checked_in_at'  => now(),
         ]);
 
+        TicketLog::create([
+            'ticket_id' => $ticket->id,
+            'action'    => 'Check‑in tiket via admin (booked → active).',
+            'changes'   => [
+                'old' => $old,
+                'new' => $ticket->only(['ticket_status']),
+            ],
+        ]);
+
         return redirect()->route('admin.ticket.show', $ticket->id)
-            ->with('swal_success', 'Tiket berhasil check‑in.');
+            ->with('swal_success', 'Tiket berhasil check‑in (aktif).');
+    }
+
+    //mark as checked-out
+    public function checkOut($id)
+    {
+        $ticket = Ticket::findOrFail($id);
+
+        if ($ticket->ticket_status !== 'active' || $ticket->payment_status !== 'paid') {
+            return back()->with('swal_error', 'Hanya tiket aktif dengan status PAID yang dapat check‑out.');
+        }
+
+        $old = $ticket->only(['ticket_status']);
+
+        $ticket->update([
+            'ticket_status' => 'checked_out',
+            'checked_out_at' => now(),
+        ]);
+
+        TicketLog::create([
+            'ticket_id' => $ticket->id,
+            'action'    => 'Check‑out tiket via admin (active → checked_out).',
+            'changes'   => [
+                'old' => $old,
+                'new' => ['ticket_status' => 'checked_out'],
+            ],
+        ]);
+
+        return redirect()->route('admin.ticket.show', $ticket->id)
+            ->with('swal_success', 'Tiket berhasil check‑out.');
     }
 
     //update note
@@ -196,15 +269,29 @@ class TicketController extends Controller
             ->with('swal_success', 'Catatan berhasil diperbarui.');
     }
 
-    //
+    //expire pending ticket
     public static function expirePendingTickets()
     {
-        Ticket::where('payment_status', 'pending')
-            ->where('ticket_status', 'active')
+        $tickets = Ticket::where('payment_status', 'pending')
+            ->where('ticket_status', 'booked')
             ->where('created_at', '<', now()->subHours(24))
-            ->update([
+            ->get();
+
+        foreach ($tickets as $ticket) {
+            $old = $ticket->only(['ticket_status', 'payment_status']);
+            $ticket->update([
                 'payment_status' => 'failed',
                 'ticket_status'  => 'expired',
             ]);
+
+            TicketLog::create([
+                'ticket_id' => $ticket->id,
+                'action'    => 'Tiket kedaluwarsa (24 jam tanpa pembayaran).',
+                'changes'   => [
+                    'old' => $old,
+                    'new' => $ticket->only(['ticket_status', 'payment_status']),
+                ]
+            ]);
+        }
     }
 }

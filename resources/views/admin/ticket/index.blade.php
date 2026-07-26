@@ -16,7 +16,7 @@
     </div>
 
     <!-- CARDS -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="md:grid md:grid-cols-3 gap-4 hidden">
         <!-- total -->
         <div class="bg-surface rounded-xl shadow border border-gray-200 p-5">
             <div class="flex items-center gap-2">
@@ -50,8 +50,8 @@
     </div>
 
     <!-- TOOLBAR -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <form method="GET" action="{{ route('admin.ticket.index') }}" class="flex flex-wrap gap-3 items-end">
+    <div>
+        <form method="GET" action="{{ route('admin.ticket.index') }}" class="flex flex-col md:flex-row gap-3">
             <!-- search -->
             <div class="flex items-center gap-3 border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none">
                 <x-heroicon-s-magnifying-glass class="w-5 h-5 text-gray-400" />
@@ -60,26 +60,28 @@
                     x-data="{}"
                     @input.debounce.500ms="$el.form.submit()"
                     autocomplete="off"
-                    class="outline-none bg-transparent">
+                    class="outline-none bg-transparent w-full">
             </div>
 
-            <!-- sort -->
-            <div>
-                <select name="sort" onchange="this.form.submit()"
-                    class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none">
-                    <option value="newest" {{ $sort == 'newest' ? 'selected' : '' }}>Terbaru</option>
-                    <option value="oldest" {{ $sort == 'oldest' ? 'selected' : '' }}>Terlama</option>
-                </select>
-            </div>
+            <div class="flex gap-3">
+                <!-- sort -->
+                <div class="flex-1 md:flex-none">
+                    <select name="sort" onchange="this.form.submit()"
+                        class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none w-full">
+                        <option value="newest" {{ $sort == 'newest' ? 'selected' : '' }}>Terbaru</option>
+                        <option value="oldest" {{ $sort == 'oldest' ? 'selected' : '' }}>Terlama</option>
+                    </select>
+                </div>
 
-            <!-- limit -->
-            <div>
-                <select name="per_page" onchange="this.form.submit()"
-                    class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none">
-                    <option value="30" {{ $perPage == 30 ? 'selected' : '' }}>30</option>
-                    <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
-                    <option value="80" {{ $perPage == 80 ? 'selected' : '' }}>80</option>
-                </select>
+                <!-- limit -->
+                <div class="flex-1">
+                    <select name="per_page" onchange="this.form.submit()"
+                        class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none w-full">
+                        <option value="30" {{ $perPage == 30 ? 'selected' : '' }}>30</option>
+                        <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
+                        <option value="80" {{ $perPage == 80 ? 'selected' : '' }}>80</option>
+                    </select>
+                </div>
             </div>
 
             <input type="hidden" name="page" value="{{ request('page', 1) }}">
@@ -89,16 +91,17 @@
     <!-- TABLE -->
     <div class="bg-surface rounded-xl shadow border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="min-w-full divide-y divide-gray-200 table-fixed">
                 <thead class="bg-secondary/10">
                     <tr>
-                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider">Kode</th>
-                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider" style="max-width: 200px;">Pelanggan</th>
-                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider" style="max-width: 200px;">Destinasi</th>
-                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider">Tgl Kunjungan</th>
-                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider" style="max-width: 150px;">Referral</th>
-                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider">Status</th>
-                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider">Dibuat</th>
+                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider whitespace-nowrap max-w-[300px]">Kode</th>
+                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider whitespace-nowrap max-w-[400px]">Pelanggan</th>
+                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider whitespace-nowrap max-w-[400px]">Destinasi</th>
+                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider whitespace-nowrap max-w-[300px]">Tgl Kunjungan</th>
+                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider whitespace-nowrap max-w-[300px]">Referral</th>
+                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider whitespace-nowrap max-w-[300px]">Status</th>
+                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider whitespace-nowrap max-w-[200px]">Catatan</th>
+                        <th class="px-6 py-3 text-left text-sm font-medium text-secondary uppercase tracking-wider whitespace-nowrap max-w-[300px]">Dibuat</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -106,109 +109,120 @@
                     <tr class="hover:bg-gray-50 transition cursor-pointer"
                         data-url="{{ route('admin.ticket.show', $ticket->id) }}">
                         <!-- code -->
-                        <td class="px-6 py-4 border-r border-gray-200">
-                            <span class="font-bold text-secondary">{{ $ticket->code }}</span>
+                        <td class="px-6 py-4 border-r border-gray-200 max-w-[300px]">
+                            <span class="font-bold text-secondary whitespace-nowrap">{{ $ticket->code }}</span>
                         </td>
                         <!-- customer -->
-                        <td class="px-6 py-4 border-r border-gray-200 max-w-[200px] truncate" title="{{ $ticket->customer_name }} - {{ $ticket->customer_phone }}">
-                            <div class="font-medium text-gray-900 truncate">{{ $ticket->customer_name }}</div>
-                            <div class="text-xs text-gray-600 truncate">{{ $ticket->customer_phone }}</div>
+                        <td class="px-6 py-4 border-r border-gray-200 max-w-[400px]" title="{{ $ticket->customer_name }} - {{ $ticket->customer_phone }}">
+                            <div class="font-medium text-gray-900 truncate whitespace-nowrap">{{ $ticket->customer_name }}</div>
+                            <div class="text-xs text-gray-600 truncate whitespace-nowrap">{{ $ticket->customer_phone }}</div>
                             @if ($ticket->customer_email)
-                            <div class="text-xs text-gray-600 truncate">{{ $ticket->customer_email }}</div>
+                            <div class="text-xs text-gray-600 truncate whitespace-nowrap">{{ $ticket->customer_email }}</div>
                             @endif
                         </td>
                         <!-- destination -->
-                        <td class="px-6 py-4 border-r border-gray-200 max-w-[200px] truncate" title="{{ $ticket->destination->name ?? '' }}">
-                            <div class="font-medium text-gray-900 truncate">{{ $ticket->destination->name ?? '—' }}</div>
-                            <div class="text-xs text-gray-600"> @if($ticket->ticket_price > 0)
+                        <td class="px-6 py-4 border-r border-gray-200 max-w-[400px]" title="{{ $ticket->destination->name ?? '' }}">
+                            <div class="font-medium text-gray-900 truncate whitespace-nowrap">{{ $ticket->destination->name ?? '—' }}</div>
+                            <div class="text-xs text-gray-600 whitespace-nowrap">
+                                @if($ticket->ticket_price > 0)
                                 Rp {{ number_format($ticket->ticket_price, 0, ',', '.') }}
                                 @else
                                 —
-                                @endif</div>
+                                @endif
+                            </div>
                         </td>
                         <!-- visit and departure -->
-                        <td class="px-6 py-4 border-r border-gray-200">
+                        <td class="px-6 py-4 border-r border-gray-200 max-w-[300px]">
                             @if ($ticket->visit_date)
-                            <div class="text-sm text-gray-800">{{ $ticket->visit_date->format('d M Y') }}</div>
+                            <div class="text-sm text-gray-800 whitespace-nowrap">{{ $ticket->visit_date->format('d M Y') }}</div>
                             @endif
                             @if ($ticket->departure_date)
-                            <div class="text-xs text-gray-600">s/d {{ $ticket->departure_date->format('d M Y') }}</div>
+                            <div class="text-xs text-gray-600 whitespace-nowrap">s/d {{ $ticket->departure_date->format('d M Y') }}</div>
                             @else
-                            <span class="text-xs text-gray-400">—</span>
+                            <span class="text-xs text-gray-400 whitespace-nowrap">—</span>
                             @endif
                         </td>
                         <!-- referral -->
-                        <td class="px-6 py-4 border-r border-gray-200 max-w-[200px] truncate">
+                        <td class="px-6 py-4 border-r border-gray-200 max-w-[300px]">
                             @if ($ticket->affiliate)
-                            <span class="inline-flex items-center rounded text-sm font-medium text-secondary truncate">
+                            <span class="inline-flex items-center rounded text-sm font-medium text-secondary truncate whitespace-nowrap">
                                 <x-heroicon-o-share class="w-3 h-3 text-orange-500 mr-1" />
                                 {{ $ticket->affiliate->code }}
                             </span>
                             @endif
                             @if ($ticket->referral_source)
-                            <div class="text-xs text-gray-600 mt-1 truncate"> {{ implode(', ', explode(',', $ticket->referral_source)) }}</div>
+                            <div class="text-xs text-gray-600 mt-1 truncate whitespace-nowrap"> {{ implode(', ', explode(',', $ticket->referral_source)) }}</div>
                             @else
-                            <span class="text-xs text-gray-400">—</span>
+                            <span class="text-xs text-gray-400 whitespace-nowrap">—</span>
                             @endif
                         </td>
                         <!-- payment & ticket status -->
-                        <td class="px-6 py-4 border-r border-gray-200">
+                        <td class="px-6 py-4 border-r border-gray-200 max-w-[300px]">
                             <div class="flex flex-col gap-1 uppercase">
                                 {{-- Payment Status --}}
                                 @if ($ticket->payment_status == 'pending')
-                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 whitespace-nowrap">
                                     <x-heroicon-s-banknotes class="w-4 h-4 mr-1" />
                                     pending
                                 </span>
                                 @elseif ($ticket->payment_status == 'paid')
-                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 whitespace-nowrap">
                                     <x-heroicon-s-banknotes class="w-4 h-4 mr-1" />
                                     paid
                                 </span>
                                 @elseif ($ticket->payment_status == 'failed')
-                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800 whitespace-nowrap">
                                     <x-heroicon-s-banknotes class="w-4 h-4 mr-1" />
                                     failed
                                 </span>
                                 @elseif ($ticket->payment_status == 'refunded')
-                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
+                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800 whitespace-nowrap">
                                     <x-heroicon-s-banknotes class="w-4 h-4 mr-1" />
                                     refunded
                                 </span>
                                 @endif
 
                                 {{-- Ticket Status --}}
-                                @if ($ticket->ticket_status == 'active')
-                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                                @if ($ticket->ticket_status == 'booked')
+                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 whitespace-nowrap">
+                                    <x-heroicon-s-ticket class="w-4 h-4 mr-1" />
+                                    booked
+                                </span>
+                                @elseif ($ticket->ticket_status == 'active')
+                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 whitespace-nowrap">
                                     <x-heroicon-s-ticket class="w-4 h-4 mr-1" />
                                     active
                                 </span>
-                                @elseif ($ticket->ticket_status == 'checked_in')
-                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                @elseif ($ticket->ticket_status == 'checked_out')
+                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800 whitespace-nowrap">
                                     <x-heroicon-s-ticket class="w-4 h-4 mr-1" />
-                                    checked-in
+                                    checked‑out
                                 </span>
                                 @elseif ($ticket->ticket_status == 'expired')
-                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
+                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800 whitespace-nowrap">
                                     <x-heroicon-s-ticket class="w-4 h-4 mr-1" />
                                     expired
                                 </span>
                                 @elseif ($ticket->ticket_status == 'cancelled')
-                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                <span class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800 whitespace-nowrap">
                                     <x-heroicon-s-ticket class="w-4 h-4 mr-1" />
                                     cancelled
                                 </span>
                                 @endif
                             </div>
                         </td>
+                        <!-- catatan -->
+                        <td class="px-6 py-4 border-r border-gray-200 text-gray-600 text-sm max-w-[200px]">
+                            <div class="truncate">{{ $ticket->notes ?: '—' }}</div>
+                        </td>
                         <!-- created at -->
-                        <td class="px-6 py-4 text-sm text-gray-800">
+                        <td class="px-6 py-4 text-sm text-gray-800 whitespace-nowrap max-w-[300px]">
                             {{ $ticket->created_at->setTimezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }}
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="px-6 py-10 text-center text-gray-500">
+                        <td colspan="8" class="px-6 py-10 text-center text-gray-500">
                             Tidak ada data tiket.
                         </td>
                     </tr>

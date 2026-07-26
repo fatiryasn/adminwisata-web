@@ -69,6 +69,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin'])->group
     Route::get('/ticket/{id}', [TicketController::class, 'show'])->name('ticket.show');
     Route::post('/ticket/{id}/update-status', [TicketController::class, 'updateStatus'])->name('ticket.updateStatus');
     Route::post('/ticket/{id}/check-in', [TicketController::class, 'checkIn'])->name('ticket.checkIn');
+    Route::post('/ticket/{id}/check-out', [TicketController::class, 'checkOut'])->name('ticket.checkOut');
     Route::post('/ticket/{id}/update-notes', [TicketController::class, 'updateNotes'])->name('ticket.updateNotes');
 
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');

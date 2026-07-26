@@ -36,8 +36,8 @@ class Ticket extends Model
         'notes',
 
         'payment_verified_at',
-        'payment_verified_by',
-        'checked_in_at'
+        'checked_in_at',
+        'checked_out_at'
     ];
 
     //attribute casting
@@ -48,6 +48,7 @@ class Ticket extends Model
             'departure_date' => 'date',
             'payment_verified_at' => 'datetime',
             'checked_in_at' => 'datetime',
+            'checked_out_at' => 'datetime',
             'ticket_price' => 'decimal:2',
         ];
     }
@@ -62,15 +63,15 @@ class Ticket extends Model
     {
         return $this->belongsTo(Affiliate::class);
     }
-    //RELATIONS: payment verified by
-    public function verifiedBy()
-    {
-        return $this->belongsTo(User::class, 'payment_verified_by');
-    }
     //RELATIONS: affiliate points
     public function affiliatePoints()
     {
         return $this->hasMany(AffiliatePoint::class);
+    }
+    //RELATIONS: logs
+    public function logs()
+    {
+        return $this->hasMany(TicketLog::class);
     }
     //RELATION: cottage
     public function cottage()

@@ -17,7 +17,7 @@
             <strong class="text-red-600">Key ini hanya dibagikan ke staff!</strong>
         </p>
 
-        <div class="flex items-center gap-4">
+        <div class="flex flex-col md:flex-row md:items-center gap-4">
             <div class="flex-1 bg-gray-50 rounded-lg border px-4 py-3 tracking-widest text-sm text-gray-800 break-all select-all">
                 <span x-show="!showKey">{{ str_repeat('•', 24) }}</span>
                 <span x-show="showKey" x-cloak>{{ $apiKey }}</span>
@@ -32,7 +32,7 @@
                 <button id="rotateKeyBtn"
                     @click="submittingRotation = true"
                     :disabled="submittingRotation"
-                    class="flex-shrink-0 bg-secondary hover:bg-secondary/80 text-white font-medium px-5 py-2 rounded-md transition disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2">
+                    class="flex-1 md:flex-none flex-shrink-0 bg-secondary hover:bg-secondary/80 text-white font-medium px-5 py-2 rounded-md transition disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2">
                     <x-heroicon-o-arrow-path class="w-5 h-5" />
                     <span x-show="!submittingRotation">Rotate Key</span>
                     <span x-show="submittingRotation" class="inline-flex items-center gap-1">
