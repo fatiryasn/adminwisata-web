@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DestinationController;
 use App\Http\Controllers\Admin\AffiliateController;
+use App\Http\Controllers\Admin\GuideController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\TicketController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Public\DestinationController as PublicDestinationContro
 use App\Http\Controllers\Public\TicketController as PublicTicketController;
 use App\Http\Controllers\Public\AffiliateController as PublicAffiliateController;
 use App\Models\Destination;
+use Illuminate\Support\Facades\Artisan;
 
 //public landing page
 // Route::get('/', function () {
@@ -66,6 +68,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin'])->group
     Route::get('/affiliate/{id}', [AffiliateController::class, 'show'])->name('affiliate.show');
 
     Route::get('/ticket', [TicketController::class, 'index'])->name('ticket.index');
+    Route::get('/ticket/export', [TicketController::class, 'exportCsv'])->name('ticket.export');
+    Route::get('/ticket/export-count', [TicketController::class, 'exportCount'])->name('ticket.export-count');
     Route::get('/ticket/{id}', [TicketController::class, 'show'])->name('ticket.show');
     Route::post('/ticket/{id}/update-status', [TicketController::class, 'updateStatus'])->name('ticket.updateStatus');
     Route::post('/ticket/{id}/check-in', [TicketController::class, 'checkIn'])->name('ticket.checkIn');
@@ -78,4 +82,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin'])->group
     Route::put('/settings/whatsapp', [SettingsController::class, 'updateWhatsApp'])
         ->name('settings.update-whatsapp')
         ->middleware('auth');
+
+    Route::prefix('guide')->name('guide.')->group(function () {
+        Route::get('/', [GuideController::class, 'overview'])->name('overview');
+        Route::get('/destination', [GuideController::class, 'destination'])->name('destination');
+        Route::get('/ticket', [GuideController::class, 'ticket'])->name('ticket');
+        Route::get('/affiliate', [GuideController::class, 'affiliate'])->name('affiliate');
+        Route::get('/setting', [GuideController::class, 'setting'])->name('setting');
+    });
 });

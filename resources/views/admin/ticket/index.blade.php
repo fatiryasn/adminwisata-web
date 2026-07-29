@@ -16,7 +16,7 @@
     </div>
 
     <!-- CARDS -->
-    <div class="md:grid md:grid-cols-3 gap-4 hidden">
+    <div class="hidden md:grid md:grid-cols-3 gap-4">
         <!-- total -->
         <div class="bg-surface rounded-xl shadow border border-gray-200 p-5">
             <div class="flex items-center gap-2">
@@ -50,7 +50,7 @@
     </div>
 
     <!-- TOOLBAR -->
-    <div>
+    <div class="flex flex-col md:flex-row md:items-center gap-3 justify-between">
         <form method="GET" action="{{ route('admin.ticket.index') }}" class="flex flex-col md:flex-row gap-3">
             <!-- search -->
             <div class="flex items-center gap-3 border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none">
@@ -74,7 +74,7 @@
                 </div>
 
                 <!-- limit -->
-                <div class="flex-1">
+                <div class="flex-1 md:flex-none">
                     <select name="per_page" onchange="this.form.submit()"
                         class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none w-full">
                         <option value="30" {{ $perPage == 30 ? 'selected' : '' }}>30</option>
@@ -84,8 +84,18 @@
                 </div>
             </div>
 
+
             <input type="hidden" name="page" value="{{ request('page', 1) }}">
         </form>
+
+        <!-- export csv -->
+        <div class="flex items-center" id="export-btn-container">
+            <button type="button" onclick="showExportDialog()"
+                class="w-full inline-flex items-center justify-center bg-secondary hover:bg-secondary/80 text-white font-medium px-5 py-2 rounded-md transition text-sm">
+                <x-heroicon-o-arrow-down-tray class="w-5 h-5 mr-2" />
+                Ekspor CSV
+            </button>
+        </div>
     </div>
 
     <!-- TABLE -->
@@ -244,8 +254,134 @@
 
 @push('scripts')
 <script>
+    //export csv dialog
+    function showExportDialog() {
+        const today = new Date().toISOString().split('T')[0];
+
+        Swal.fire({
+            title: 'Ekspor Tiket ke CSV',
+            html: `
+        <div class="text-left space-y-4">
+            <div>
+                <label class="block text-sm text-gray-900 mb-1 font-nunito font-semibold">Ekspor berdasarkan kode</label>
+                <input type="text" id="export-code" class="swal2-input" placeholder="Kode tiket">
+            </div>
+            <div class="border-t pt-4">
+                <p class="block text-sm text-gray-900 mb-3 font-semibold">Ekspor banyak tiket</p>
+                <label class="block text-sm text-gray-700 mb-1">Tanggal Mulai</label>
+                <input type="date" id="export-start" class="swal2-input" max="${today}">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-700 mb-1">Tanggal Akhir</label>
+                <input type="date" id="export-end" class="swal2-input" max="${today}">
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="checkbox" id="export-all" class="form-checkbox text-secondary">
+                <label for="export-all" class="text-sm text-gray-700">Unduh semua data (abaikan tanggal & kode)</label>
+            </div>
+        </div>
+        `,
+            showCancelButton: true,
+            confirmButtonText: 'Unduh CSV',
+            cancelButtonText: 'Batal',
+            didOpen: () => {
+                const codeInput = document.getElementById('export-code');
+                const startInput = document.getElementById('export-start');
+                const endInput = document.getElementById('export-end');
+                const allCheckbox = document.getElementById('export-all');
+
+                function toggleFields() {
+                    const hasCode = codeInput.value.trim() !== '';
+                    startInput.disabled = hasCode || allCheckbox.checked;
+                    endInput.disabled = hasCode || allCheckbox.checked;
+                    allCheckbox.disabled = hasCode;
+                    if (hasCode) {
+                        startInput.value = '';
+                        endInput.value = '';
+                        allCheckbox.checked = false;
+                    }
+                }
+
+                codeInput.addEventListener('input', toggleFields);
+                allCheckbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        startInput.disabled = true;
+                        endInput.disabled = true;
+                        startInput.value = '';
+                        endInput.value = '';
+                    } else {
+                        const hasCode = codeInput.value.trim() !== '';
+                        startInput.disabled = hasCode;
+                        endInput.disabled = hasCode;
+                    }
+                });
+                toggleFields();
+            },
+            preConfirm: () => {
+                const code = document.getElementById('export-code').value.trim();
+                const all = document.getElementById('export-all').checked;
+
+                if (code) {
+                    return {
+                        code,
+                        all: false
+                    };
+                }
+
+                if (!all) {
+                    const start = document.getElementById('export-start').value;
+                    const end = document.getElementById('export-end').value;
+                    if (!start || !end) {
+                        Swal.showValidationMessage('Isi tanggal mulai dan akhir, atau centang "Semua".');
+                        return false;
+                    }
+                    if (new Date(start) > new Date(end)) {
+                        Swal.showValidationMessage('Tanggal mulai tidak boleh lebih besar dari tanggal akhir.');
+                        return false;
+                    }
+                    return {
+                        start_date: start,
+                        end_date: end,
+                        all: false
+                    };
+                }
+                return {
+                    all: true
+                };
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const params = new URLSearchParams();
+                if (result.value.code) {
+                    params.append('code', result.value.code);
+                } else if (result.value.all) {
+                    params.append('all', '1');
+                } else {
+                    params.append('start_date', result.value.start_date);
+                    params.append('end_date', result.value.end_date);
+                }
+
+                fetch('{{ route("admin.ticket.export-count") }}?' + params.toString())
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.count === 0) {
+                            Swal.fire('Tidak Ada Data', 'Tidak ada tiket yang ditemukan.', 'warning');
+                        } else {
+                            window.location.href = '{{ route("admin.ticket.export") }}?' + params.toString();
+                        }
+                    })
+                    .catch(() => {
+                        Swal.fire('Error', 'Gagal memeriksa data. Silakan coba lagi.', 'error');
+                    });
+            }
+        });
+    }
+
+    //row click handler
     document.querySelectorAll('tr[data-url]').forEach(row => {
         row.addEventListener('click', function() {
+            if (window.getSelection().toString().length > 0) return;
+
             window.location = this.dataset.url;
         });
     });

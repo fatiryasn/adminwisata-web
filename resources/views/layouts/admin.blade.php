@@ -1,3 +1,4 @@
+{{-- resources/views/layouts/admin.blade.php --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
@@ -91,17 +92,28 @@
                     <h1 class="text-lg font-semibold text-gray-800 hidden sm:block">
                         @yield('page_title', 'Dashboard')
                     </h1>
-
                 </div>
 
-                <!-- user link to setting -->
-                <a href="{{ route('admin.settings.index') }}"
-                    class="flex items-center text-sm font-medium text-gray-700 hover:text-gray-900 focus:outline-none cursor-pointer hover:bg-secondary/10 rounded-md p-2 transition">
-                    <img class="w-8 h-8 rounded"
-                        src="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->full_name ?? 'Admin') }}"
-                        alt="">
-                    <span class="ml-2 hidden sm:inline">{{ Auth::user()->full_name ?? 'Admin' }}</span>
-                </a>
+                <!--action buttons -->
+                <div class="flex items-center space-x-2">
+                    <a href="{{ url('/admin/guide') }}"
+                        class="text-gray-700 hover:text-gray-900 p-2 rounded-md hover:bg-secondary/10 transition"
+                        title="Panduan">
+                        <x-heroicon-o-question-mark-circle class="w-5 h-5" />
+                    </a>
+                    <a href="{{ route('admin.settings.index') }}"
+                        class="text-gray-700 hover:text-gray-900 p-2 rounded-md hover:bg-secondary/10 transition"
+                        title="Pengaturan">
+                        <x-heroicon-o-cog-6-tooth class="w-5 h-5" />
+                    </a>
+                    <a href="{{ route('admin.settings.index') }}"
+                        class="flex items-center text-sm font-medium text-gray-700 hover:text-gray-900 focus:outline-none cursor-pointer hover:bg-secondary/10 rounded-md p-2 transition">
+                        <img class="w-8 h-8 rounded"
+                            src="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->full_name ?? 'Admin') }}"
+                            alt="">
+                        <span class="ml-2 hidden sm:inline">{{ Auth::user()->full_name ?? 'Admin' }}</span>
+                    </a>
+                </div>
             </header>
 
             <!-- PAGE CONTENT -->

@@ -10,7 +10,7 @@
 
     <!-- breadcrumb -->
     <div class="">
-        <nav class="flex items-center space-x-2 text-sm text-gray-500">
+        <nav class="flex items-center space-x-2 text-sm text-gray-500 flex-wrap">
             <a href="{{ url('/admin') }}" class="hover:text-secondary transition">Dashboard</a>
             <x-heroicon-o-chevron-right class="w-4 h-4 text-gray-400" />
             <a href="{{ url('/admin/ticket') }}" class="hover:text-secondary transition">Tiket</a>
@@ -20,47 +20,46 @@
     </div>
 
     <!-- ACTION STATUS -->
-    <div class="flex flex-wrap gap-3">
-        <!-- update status button -->
-        @if ($ticket->ticket_status === 'booked' ||
-        ($ticket->ticket_status === 'cancelled' && in_array($ticket->payment_status, ['failed', 'refunded'])))
-        <button id="actionStatusBtn"
-            class="inline-flex items-center bg-secondary hover:bg-secondary/80 text-white font-medium px-5 py-2 rounded-md transition">
-            <x-heroicon-o-arrow-path class="w-5 h-5 mr-2" />
-            Update Status
-        </button>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- left -->
+        <div class="flex flex-wrap gap-3">
+            @if ($ticket->ticket_status === 'booked' ||
+            ($ticket->ticket_status === 'cancelled' && in_array($ticket->payment_status, ['failed', 'refunded'])))
+            <button id="actionStatusBtn"
+                class="inline-flex items-center bg-secondary hover:bg-secondary/80 text-white font-medium px-5 py-2 rounded-md transition">
+                <x-heroicon-o-arrow-path class="w-5 h-5 mr-2" />
+                Update Status
+            </button>
 
-        <!-- check in button -->
-        @if ($ticket->payment_status === 'paid' && $ticket->ticket_status === 'booked')
-        <button id="checkInBtn"
-            class="inline-flex items-center bg-green-600 hover:bg-green-700 text-white font-medium px-5 py-2 rounded-md transition">
-            <x-heroicon-o-check-circle class="w-5 h-5 mr-2" />
-            Tandai sudah check‑in
-        </button>
-        @endif
-        @endif
+            @if ($ticket->payment_status === 'paid' && $ticket->ticket_status === 'booked')
+            <button id="checkInBtn"
+                class="inline-flex items-center bg-green-600 hover:bg-green-700 text-white font-medium px-5 py-2 rounded-md transition">
+                <x-heroicon-o-check-circle class="w-5 h-5 mr-2" />
+                Tandai sudah check‑in
+            </button>
+            @endif
+            @endif
 
-        <!-- check out button -->
-        @if ($ticket->ticket_status === 'active' && $ticket->payment_status === 'paid')
-        <button id="checkOutBtn"
-            class="inline-flex items-center bg-orange-500 hover:bg-orange-600 text-white font-medium px-5 py-2 rounded-md transition">
-            <x-heroicon-o-arrow-right-circle class="w-5 h-5 mr-2" />
-            Tandai sudah check‑out
-        </button>
-        @endif
+            @if ($ticket->ticket_status === 'active' && $ticket->payment_status === 'paid')
+            <button id="checkOutBtn"
+                class="inline-flex items-center bg-orange-500 hover:bg-orange-600 text-white font-medium px-5 py-2 rounded-md transition">
+                <x-heroicon-o-arrow-right-circle class="w-5 h-5 mr-2" />
+                Tandai sudah check‑out
+            </button>
+            @endif
 
-        <!-- no further action -->
-        @if ($ticket->ticket_status === 'checked_out')
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
-            Tiket sudah check‑out. Tidak ada aksi lanjutan.
+            @if ($ticket->ticket_status === 'checked_out')
+            <div class="bg-blue-50 border border-blue-200 rounded-md px-5 py-2 text-sm text-blue-800">
+                Tiket sudah check‑out. Tidak ada aksi lanjutan.
+            </div>
+            @elseif ($ticket->ticket_status === 'expired')
+            <div class="bg-yellow-50 border border-yellow-200 rounded-md px-5 py-2 text-sm text-yellow-800">
+                Tiket sudah kedaluwarsa. Tidak ada aksi lanjutan.
+            </div>
+            @endif
         </div>
-        @elseif ($ticket->ticket_status === 'expired')
-        <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-800">
-            Tiket sudah kedaluwarsa. Tidak ada aksi lanjutan.
-        </div>
-        @endif
 
-        <!-- download ticket -->
+        <!-- right -->
         <button id="download-pdf-btn"
             class="inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-md transition">
             <x-heroicon-o-arrow-down-tray class="w-5 h-5 mr-2" />
@@ -127,8 +126,8 @@
                     'cancelled' => 'bg-red-100 text-red-800 border-red-300',
                     ];
                     $ticketExplanations = [
-                    'booked' => 'Tiket sudah dipesan dan dapat digunakan.',
-                    'active' => 'Tiket sudah digunakan di lokasi wisata.',
+                    'booked' => 'Tiket dipesan.',
+                    'active' => 'Tiket digunakan di lokasi wisata.',
                     'checked_out' => 'Tiket sudah selesai digunakan / pelanggan meninggalkan lokasi wisata.',
                     'expired' => 'Tiket kadaluarsa dan tidak dapat digunakan.',
                     'cancelled' => 'Tiket dibatalkan dan tidak dapat digunakan.',
@@ -251,7 +250,7 @@
                 @endif
 
                 @if ($ticket->customer_destination_detail)
-                <dt class="text-gray-600 font-nunito">Detail Perjalanan</dt>
+                <dt class="text-gray-600 font-nunito">Detail Pesanan</dt>
                 <dd class="col-span-2 mt-1 bg-gray-100 p-1 rounded">
                     {{-- Hidden element holding the full text --}}
                     <span x-ref="detailSource" class="hidden">{{ $ticket->customer_destination_detail }}</span>

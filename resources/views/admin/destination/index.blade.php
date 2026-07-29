@@ -16,7 +16,7 @@
     </div>
 
     <!-- CARDS -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="hidden md:grid md:grid-cols-3 gap-4">
         <!-- total -->
         <div class="bg-surface rounded-xl shadow border border-gray-200 p-5">
             <div class="flex items-center gap-2">
@@ -50,51 +50,53 @@
     </div>
 
     <!-- TOOLBAR -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-10">
-        <form method="GET" action="{{ route('admin.destination.index') }}" class="flex flex-wrap gap-3 items-end">
+    <div class="flex flex-col md:flex-row md:items-center gap-3 justify-between mt-10">
+        <form method="GET" action="{{ route('admin.destination.index') }}" class="flex flex-col md:flex-row gap-3">
             <!-- search -->
-            <div class="flex items-center gap-3border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none">
-                <x-heroicon-s-magnifying-glass class="w-5 h-5 mr-2" />
+            <div class="flex items-center gap-3 border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none">
+                <x-heroicon-s-magnifying-glass class="w-5 h-5 text-gray-400" />
                 <input type="text" name="search" value="{{ $search }}"
                     placeholder="Nama destinasi..."
                     x-data="{}"
-                    x-init="() => {}"
                     @input.debounce.500ms="$el.form.submit()"
-                    class="outline-none">
+                    autocomplete="off"
+                    class="outline-none bg-transparent w-full">
             </div>
 
-            <!-- sort -->
-            <div>
-                <select name="sort" onchange="this.form.submit()"
-                    class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none">
-                    >
-                    <option value="newest" {{ $sort == 'newest'  ? 'selected' : '' }}>Terbaru</option>
-                    <option value="oldest" {{ $sort == 'oldest'  ? 'selected' : '' }}>Terlama</option>
-                    <option value="az" {{ $sort == 'az'      ? 'selected' : '' }}>A-Z (Nama)</option>
-                    <option value="za" {{ $sort == 'za'      ? 'selected' : '' }}>Z-A (Nama)</option>
-                </select>
-            </div>
+            <div class="flex gap-3">
+                <!-- sort -->
+                <div class="flex-1 md:flex-none">
+                    <select name="sort" onchange="this.form.submit()"
+                        class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none w-full">
+                        <option value="newest" {{ $sort == 'newest'  ? 'selected' : '' }}>Terbaru</option>
+                        <option value="oldest" {{ $sort == 'oldest'  ? 'selected' : '' }}>Terlama</option>
+                        <option value="az" {{ $sort == 'az'      ? 'selected' : '' }}>A-Z (Nama)</option>
+                        <option value="za" {{ $sort == 'za'      ? 'selected' : '' }}>Z-A (Nama)</option>
+                    </select>
+                </div>
 
-            <!-- per page -->
-            <div>
-                <select name="per_page" onchange="this.form.submit()"
-                    class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none">
-                    >
-                    <option value="30" {{ $perPage == 30 ? 'selected' : '' }}>30</option>
-                    <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
-                    <option value="80" {{ $perPage == 80 ? 'selected' : '' }}>80</option>
-                </select>
+                <!-- per page -->
+                <div class="flex-1 md:flex-none">
+                    <select name="per_page" onchange="this.form.submit()"
+                        class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none w-full">
+                        <option value="30" {{ $perPage == 30 ? 'selected' : '' }}>30</option>
+                        <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
+                        <option value="80" {{ $perPage == 80 ? 'selected' : '' }}>80</option>
+                    </select>
+                </div>
             </div>
 
             <input type="hidden" name="page" value="{{ request('page', 1) }}">
         </form>
 
-        <!-- tambah  -->
-        <a href="{{ route('admin.destination.new') }}"
-            class="inline-flex items-center px-5 py-2 bg-secondary hover:bg-secondary/80 text-white shadow font-medium rounded-md transition">
-            <x-heroicon-o-plus class="w-5 h-5 mr-2" />
-            Tambah
-        </a>
+        <!-- tambah -->
+        <div class="flex items-center">
+            <a href="{{ route('admin.destination.new') }}"
+                class="w-full inline-flex items-center justify-center bg-secondary hover:bg-secondary/80 text-white shadow font-medium px-5 py-2 rounded-md transition text-sm">
+                <x-heroicon-o-plus class="w-5 h-5 mr-2" />
+                Tambah
+            </a>
+        </div>
     </div>
 
     <!-- TABLE -->

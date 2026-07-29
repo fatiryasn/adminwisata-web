@@ -95,6 +95,9 @@
             $message .= "• Pemesan: {$ticket->customer_name} ({$ticket->customer_phone})\n";
             $message .= "• Destinasi: {$destName}" . ($dateDisplay ? " - {$dateDisplay}" : '') . "\n";
             $message .= "• Waktu Pemesanan: {$orderTime}";
+            if (!empty($ticket->customer_destination_detail)) {
+            $message .= "\n\nDetail:\n" . $ticket->customer_destination_detail;
+            }
 
             $whatsappUrl = "https://wa.me/{$whatsappNumber}?text=" . rawurlencode($message);
             @endphp

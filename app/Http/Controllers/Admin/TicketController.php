@@ -19,7 +19,7 @@ class TicketController extends Controller
         //cards
         $total    = Ticket::count();
         $active   = Ticket::where('ticket_status', 'active')->count();
-        $inactive = Ticket::whereIn('ticket_status', ['checked_in', 'expired', 'cancelled'])->count();
+        $inactive = Ticket::whereIn('ticket_status', ['checked_out', 'expired', 'cancelled'])->count();
 
         //filters
         $search  = $request->input('search');
@@ -293,5 +293,121 @@ class TicketController extends Controller
                 ]
             ]);
         }
+    }
+
+    //export count
+    public function exportCount(Request $request)
+    {
+        $code  = $request->input('code');
+        $start = $request->input('start_date');
+        $end   = $request->input('end_date');
+        $all   = $request->boolean('all');
+
+        $query = Ticket::query();
+
+        if ($code) {
+            $query->where('code', $code);
+        } elseif (!$all && $start && $end) {
+            $query->whereBetween('created_at', [$start, $end . ' 23:59:59']);
+        }
+
+        return response()->json(['count' => $query->count()]);
+    }
+
+    //export csv
+    public function exportCsv(Request $request)
+    {
+        $code  = $request->input('code');
+        $start = $request->input('start_date');
+        $end   = $request->input('end_date');
+        $all   = $request->boolean('all');
+
+        $query = Ticket::with(['destination', 'cottage', 'affiliate']);
+
+        if ($code) {
+            $query->where('code', $code);
+        } elseif (!$all && $start && $end) {
+            $query->whereBetween('created_at', [$start, $end . ' 23:59:59']);
+        }
+
+        $headers = [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="tiket_' . now()->format('Ymd_His') . '.csv"',
+        ];
+
+        $columns = [
+            'Kode',
+            'Destinasi',
+            'Alamat Destinasi',
+            'Nama Pelanggan',
+            'No. Telp',
+            'Email',
+            'Detail Pesanan',
+            'Tgl Kedatangan',
+            'Tgl Kepulangan',
+            'Harga Tiket',
+            'Status Pembayaran',
+            'Status Tiket',
+            'Verifikasi Pembayaran',
+            'Check‑in',
+            'Check‑out',
+            'Pondok',
+            'Sumber Referral',
+            'Kode Afiliasi',
+            'Catatan',
+            'Dibuat',
+            'Diperbarui',
+        ];
+
+        return response()->stream(function () use ($query, $columns) {
+            $output = fopen('php://output', 'w');
+            fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($output, $columns);
+
+            foreach ($query->cursor() as $t) {
+                $phone   = "\t" . $t->customer_phone;
+                $detail  = $t->customer_destination_detail
+                    ? str_replace("\n", '; ', $t->customer_destination_detail) : '-';
+                $visit   = $t->visit_date?->format('j M Y');
+                $depart  = $t->departure_date?->format('j M Y');
+                $price   = ($t->ticket_price > 0) ? 'Rp ' . number_format($t->ticket_price, 0, ',', '.') : '-';
+                $verif   = $t->payment_verified_at
+                    ? "\t" . $t->payment_verified_at->setTimezone('Asia/Jakarta')->format('j M Y H:i') : '-';
+                $ci      = $t->checked_in_at
+                    ? "\t" . $t->checked_in_at->setTimezone('Asia/Jakarta')->format('j M Y H:i') : '-';
+                $co      = $t->checked_out_at
+                    ? "\t" . $t->checked_out_at->setTimezone('Asia/Jakarta')->format('j M Y H:i') : '-';
+                $created = "\t" . $t->created_at->setTimezone('Asia/Jakarta')->format('j M Y H:i');
+                $updated = "\t" . $t->updated_at->setTimezone('Asia/Jakarta')->format('j M Y H:i');
+                $notes   = $t->notes
+                    ? trim(preg_replace('/\s+/', ' ', str_replace(["\r\n", "\r", "\n"], ' - ', $t->notes)))
+                    : '-';
+
+                fputcsv($output, [
+                    $t->code,
+                    $t->destination->name ?? '-',
+                    $t->destination->address ?? '-',
+                    $t->customer_name,
+                    $phone,
+                    $t->customer_email ?: '-',
+                    $detail,
+                    $visit ?: '-',
+                    $depart ?: '-',
+                    $price,
+                    $t->payment_status,
+                    $t->ticket_status,
+                    $verif,
+                    $ci,
+                    $co,
+                    $t->cottage?->name ?: '-',
+                    $t->referral_source ?: '-',
+                    $t->affiliate?->code ?: '-',
+                    $notes,
+                    $created,
+                    $updated,
+                ]);
+            }
+            fclose($output);
+        }, 200, $headers);
     }
 }

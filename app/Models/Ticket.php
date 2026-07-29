@@ -56,7 +56,7 @@ class Ticket extends Model
     //RELATIONS: destination
     public function destination()
     {
-        return $this->belongsTo(Destination::class);
+        return $this->belongsTo(Destination::class)->withTrashed();
     }
     //RELATIONS: affiliate
     public function affiliate()

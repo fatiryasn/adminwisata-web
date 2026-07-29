@@ -7,7 +7,7 @@
 <div class="space-y-6">
     <!-- breadcrumb -->
     <div class="">
-        <nav class="flex items-center space-x-2 text-sm text-gray-500">
+        <nav class="flex items-center space-x-2 text-sm text-gray-500 flex-wrap">
             <a href="{{ url('/admin') }}" class="hover:text-secondary transition">Dashboard</a>
             <x-heroicon-o-chevron-right class="w-4 h-4 text-gray-400" />
             <a href="{{ url('/admin/destination') }}" class="hover:text-secondary transition">Destinasi Wisata</a>

@@ -16,7 +16,7 @@
     </div>
 
     <!-- CARDS -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="hidden md:grid md:grid-cols-2 gap-4">
         <!-- total affiliates -->
         <div class="bg-surface rounded-xl shadow border border-gray-200 p-5">
             <div class="flex items-center gap-2">
@@ -40,8 +40,8 @@
     </div>
 
     <!-- TOOLBAR -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <form method="GET" action="{{ route('admin.affiliate.index') }}" class="flex flex-wrap gap-3 items-end">
+    <div class="flex flex-col md:flex-row md:items-center gap-3 justify-between">
+        <form method="GET" action="{{ route('admin.affiliate.index') }}" class="flex flex-col md:flex-row gap-3">
             <!-- search -->
             <div class="flex items-center gap-3 border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none">
                 <x-heroicon-s-magnifying-glass class="w-5 h-5 text-gray-400" />
@@ -49,26 +49,29 @@
                     placeholder="Cari kode / nama / email..."
                     x-data="{}"
                     @input.debounce.500ms="$el.form.submit()"
-                    class="outline-none bg-transparent">
+                    autocomplete="off"
+                    class="outline-none bg-transparent w-full">
             </div>
 
-            <!-- sort -->
-            <div>
-                <select name="sort" onchange="this.form.submit()"
-                    class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none">
-                    <option value="newest" {{ $sort == 'newest' ? 'selected' : '' }}>Terbaru</option>
-                    <option value="oldest" {{ $sort == 'oldest' ? 'selected' : '' }}>Terlama</option>
-                </select>
-            </div>
+            <div class="flex gap-3">
+                <!-- sort -->
+                <div class="flex-1 md:flex-none">
+                    <select name="sort" onchange="this.form.submit()"
+                        class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none w-full">
+                        <option value="newest" {{ $sort == 'newest' ? 'selected' : '' }}>Terbaru</option>
+                        <option value="oldest" {{ $sort == 'oldest' ? 'selected' : '' }}>Terlama</option>
+                    </select>
+                </div>
 
-            <!-- limit -->
-            <div>
-                <select name="per_page" onchange="this.form.submit()"
-                    class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none">
-                    <option value="30" {{ $perPage == 30 ? 'selected' : '' }}>30</option>
-                    <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
-                    <option value="80" {{ $perPage == 80 ? 'selected' : '' }}>80</option>
-                </select>
+                <!-- limit -->
+                <div class="flex-1 md:flex-none">
+                    <select name="per_page" onchange="this.form.submit()"
+                        class="border border-gray-200 bg-surface rounded-md shadow px-5 py-2 focus:outline-none w-full">
+                        <option value="30" {{ $perPage == 30 ? 'selected' : '' }}>30</option>
+                        <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
+                        <option value="80" {{ $perPage == 80 ? 'selected' : '' }}>80</option>
+                    </select>
+                </div>
             </div>
 
             <input type="hidden" name="page" value="{{ request('page', 1) }}">
