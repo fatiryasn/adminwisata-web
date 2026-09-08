@@ -4,6 +4,8 @@
 
 @section('content')
 
+<!-- THIS PAGE CURRENTLY UN-USED -->
+
 <!-- HERO SECTION -->
 <main class="relative min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat"
     style="background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80');">

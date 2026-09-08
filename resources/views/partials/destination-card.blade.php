@@ -1,4 +1,4 @@
-<a href="{{ route('destinations.show', $dest->slug) }}"
+<a href="{{ route('destinations.tickets.create', $dest->slug) }}"
     class="group flex flex-col bg-surface rounded-xl shadow-md hover:shadow-xl transition overflow-hidden">
     <!-- image -->
     <div class="h-56 sm:h-64 overflow-hidden">
@@ -25,6 +25,6 @@
             <span class="text-xs text-gray-400 flex items-center gap-1">
                 <x-heroicon-o-arrow-right class="w-3.5 h-3.5" />
             </span>
-        </div>
+        </div> 
     </div>
 </a>

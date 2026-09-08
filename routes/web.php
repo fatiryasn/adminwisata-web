@@ -16,27 +16,22 @@ use App\Http\Controllers\Public\AffiliateController as PublicAffiliateController
 use App\Models\Destination;
 use Illuminate\Support\Facades\Artisan;
 
-//public landing page
-// Route::get('/', function () {
-//     $destinations = Destination::where('status', 'active')
-//         ->latest()
-//         ->take(4)
-//         ->get();
 
-//     return view('landing.home', compact('destinations'));
-// });
-
-Route::get('/', [PublicTicketController::class, 'create'])->name('destinations.tickets.create');
-// Route::get('/destinasi', [PublicDestinationController::class, 'index'])->name('destinations.index');
-// Route::get('/destinasi/{slug}', [PublicDestinationController::class, 'show'])->name('destinations.show');
+//root route (/)
+Route::get('/', [PublicDestinationController::class, 'index'])->name('destinations.index');
 Route::redirect('/destinasi', '/')->name('destinations.index');
-Route::redirect('/destinasi/{slug}', '/')->name('destinations.show');
 
-// Route::get('/destinasi/{slug}/tiket', [PublicTicketController::class, 'create'])->name('destinations.tickets.create');
+//beli tiket route (/destinasi/[slug])
+Route::get('/destinasi/{slug}', [PublicTicketController::class, 'create'])->name('destinations.tickets.create');
+
+//store tiket route
 Route::post('/destinasi/{slug}/tiket', [PublicTicketController::class, 'store'])->name('destinations.tickets.store');
+
+//tiket sukses route
 Route::get('/destinasi/tiket/sukses', [PublicTicketController::class, 'success'])
     ->name('destinations.tickets.success');
 
+//afiliasi routes
 Route::get('/afiliasi', [PublicAffiliateController::class, 'index'])->name('affiliates.index');
 Route::post('/afiliasi', [PublicAffiliateController::class, 'store'])->name('affiliates.store');
 Route::get('/afiliasi/sukses', [PublicAffiliateController::class, 'success'])->name('affiliates.success');

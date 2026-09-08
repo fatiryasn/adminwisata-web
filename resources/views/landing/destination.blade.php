@@ -4,25 +4,15 @@
 
 @section('content')
 
-<!-- breadcrumb -->
-<div class="max-w-[95rem] mx-auto px-4 sm:px-6 lg:px-10 pt-24 lg:pt-32 pb-4">
-    <nav class="flex items-center space-x-2 text-sm text-gray-500">
-        <a href="{{ url('/') }}" class="hover:text-secondary transition">Beranda</a>
-        <x-heroicon-o-chevron-right class="w-4 h-4 text-gray-400" />
-        <span class="font-medium text-secondary">Destinasi Wisata</span>
-    </nav>
-</div>
-
 <!-- title page -->
-<section class="pb-8 lg:pb-12">
+<section class="md:pb-8 lg:pb-12 pt-24 lg:pt-36">
     <div class="max-w-[95rem] mx-auto px-4 sm:px-6 lg:px-10">
-        <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 font-jakarta mb-4">Destinasi Wisata</h1>
-        <p class="text-lg text-gray-600 max-w-3xl">Jelajahi berbagai destinasi wisata menakjubkan. Temukan tempat impian Anda dan pesan tiket dengan mudah.</p>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 font-jakarta">Pilih Destinasi Wisata</h1>
     </div>
 </section>
 
 <!-- toolbar -->
-<section class="py-5 sticky top-16 lg:top-20 z-10 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+<section class="hidden md:block py-5 sticky top-16 lg:top-20 z-10 bg-white/95 backdrop-blur-sm border-b border-gray-100">
     <div class="max-w-[95rem] mx-auto px-4 sm:px-6 lg:px-10">
         <form action="{{ route('destinations.index') }}" method="GET" class="flex flex-col sm:flex-row gap-4 items-end">
             <div class="flex-1 w-full">

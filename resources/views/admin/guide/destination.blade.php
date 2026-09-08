@@ -221,14 +221,6 @@
                 class="w-full h-auto object-contain">
         </div>
 
-        {{-- Single‑destination disclaimer --}}
-        <div class="bg-amber-50 border-l-4 border-amber-400 p-4 mb-6">
-            <p class="text-sm text-amber-800">
-                <strong>Penting:</strong> Saat ini sistem hanya mendukung <strong>satu destinasi</strong> yang dapat didaftarkan.
-                Jika Anda membutuhkan lebih dari satu destinasi, hubungi administrator untuk penyesuaian lebih lanjut.
-            </p>
-        </div>
-
         <p class="text-gray-600 mb-4">
             Halaman <strong>Tambah Destinasi</strong> digunakan untuk mendaftarkan destinasi baru ke dalam sistem.
         </p>

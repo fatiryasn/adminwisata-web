@@ -33,15 +33,18 @@ class TicketController extends Controller
     // }
 
     //render buy ticket page
-    public function create()
+    public function create($slug)
     {
-        // [LOAD FIRST DESTINATION]
+        // [LOAD DESTINATION BY SLUG]
         $destination = Destination::with(['cottages' => function ($q) {
             $q->with(['tickets' => function ($q) {
                 $q->whereNotIn('ticket_status', ['cancelled', 'expired'])
                     ->select('id', 'cottage_id', 'visit_date', 'departure_date');
             }]);
-        }])->where('status', 'active')->firstOrFail();
+        }])
+            ->where('status', 'active')
+            ->where('slug', $slug)
+            ->firstOrFail();
 
         $refCode = request()->query('ref') ?: session()->get('affiliate_ref');
         $affiliate = null;
